@@ -187,6 +187,17 @@ internal class TagManagerModuleInstaller(IInfoProvider<ResourceInfo> resourceInf
         };
         formInfo.AddFormItem(formItem);
 
+        // Nullable so that existing rows keep the original behavior; an empty value is read as false.
+        formItem = new FormFieldInfo
+        {
+            Name = nameof(ChannelCodeSnippetItemInfo.ChannelCodeSnippetItemRenderExact),
+            Visible = false,
+            DataType = FieldDataType.Boolean,
+            Enabled = true,
+            AllowEmpty = true
+        };
+        formInfo.AddFormItem(formItem);
+
         SetFormDefinition(info, formInfo);
 
         if (info.HasChanged)

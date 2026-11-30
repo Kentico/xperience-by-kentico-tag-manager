@@ -1,5 +1,4 @@
-using System.Reflection;
-using System.Text.RegularExpressions;
+using Kentico.Xperience.TagManager.Rendering;
 
 using NUnit.Framework;
 
@@ -8,14 +7,8 @@ namespace Kentico.Xperience.TagManager.Tests;
 [TestFixture]
 public class AddSnippetIdsTests
 {
-    // Using reflection to test the private static method
-    private static string InvokeAddSnippetIds(int snippetId, string codeSnippet)
-    {
-        var assembly = Assembly.Load("Kentico.Xperience.TagManager");
-        var type = assembly.GetType("Kentico.Xperience.TagManager.Rendering.DefaultChannelCodeSnippetsService");
-        var method = type!.GetMethod("AddSnippetIds", BindingFlags.NonPublic | BindingFlags.Static);
-        return (string)method!.Invoke(null, [snippetId, codeSnippet])!;
-    }
+    private static string InvokeAddSnippetIds(int snippetId, string codeSnippet) =>
+        DefaultChannelCodeSnippetsService.AddSnippetIds(snippetId, codeSnippet);
 
     [Test]
     public void AddSnippetIds_ShouldNotModifyHtmlComments()
@@ -76,16 +69,13 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-XXXX');
 </script>
 <!-- End Google Tag Manager -->";
+        string expected = input.ReplaceLineEndings("\n").Replace("<script>", "<script data-snippet-id=\"6\">");
 
         // Act
         string result = InvokeAddSnippetIds(snippetId, input);
 
         // Assert
-        Assert.That(result, Does.Contain("<!-- Google Tag Manager -->"));
-        Assert.That(result, Does.Contain("<!-- End Google Tag Manager -->"));
-        Assert.That(result, Does.Not.Contain("<!-- Google Tag Manager -- data-snippet-id"));
-        Assert.That(result, Does.Not.Contain("<!-- End Google Tag Manager -- data-snippet-id"));
-        Assert.That(result, Does.Contain("<script data-snippet-id=\"6\">"));
+        Assert.That(result, Is.EqualTo(expected));
     }
 
     [Test]
@@ -109,7 +99,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         // Arrange
         int snippetId = 6;
         string input = "<img src=\"test.jpg\" />";
-        string expected = "<img src=\"test.jpg\"  data-snippet-id=\"6\"/>";
+        string expected = "<img src=\"test.jpg\" data-snippet-id=\"6\">";
 
         // Act
         string result = InvokeAddSnippetIds(snippetId, input);
@@ -123,12 +113,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     {
         // Arrange
         int snippetId = 6;
-        string input = @"<!-- This is a 
-multiline comment
-that should not be modified -->";
-        string expected = @"<!-- This is a 
-multiline comment
-that should not be modified -->";
+        string input = "<!-- This is a\nmultiline comment\nthat should not be modified -->";
+        string expected = "<!-- This is a\nmultiline comment\nthat should not be modified -->";
 
         // Act
         string result = InvokeAddSnippetIds(snippetId, input);
@@ -153,12 +139,12 @@ that should not be modified -->";
     }
 
     [Test]
-    public void AddSnippetIds_ShouldHandleDoctype()
+    public void AddSnippetIds_ShouldDropDoctype()
     {
         // Arrange
         int snippetId = 6;
         string input = "<!DOCTYPE html>";
-        string expected = "<!DOCTYPE html>";
+        string expected = string.Empty;
 
         // Act
         string result = InvokeAddSnippetIds(snippetId, input);
@@ -168,13 +154,132 @@ that should not be modified -->";
     }
 
     [Test]
-    public void AddSnippetIds_ShouldHandleConditionalComments()
+    public void AddSnippetIds_ShouldNotModifyConditionalComments()
     {
         // Arrange
         int snippetId = 6;
         string input = "<!--[if IE]><script src=\"ie.js\"></script><![endif]-->";
-        // The comment wrapper is preserved but the script tag inside gets the attribute
-        string expected = "<!--[if IE]><script src=\"ie.js\" data-snippet-id=\"6\"></script><![endif]-->";
+        string expected = "<!--[if IE]><script src=\"ie.js\"></script><![endif]-->";
+
+        // Act
+        string result = InvokeAddSnippetIds(snippetId, input);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void AddSnippetIds_ShouldNotModifyScriptContent()
+    {
+        // Arrange
+        int snippetId = 6;
+        string input = "<script>if (a < b && c > d) { el.innerHTML = '<div class=\"x\">'; }</script>";
+        string expected = "<script data-snippet-id=\"6\">if (a < b && c > d) { el.innerHTML = '<div class=\"x\">'; }</script>";
+
+        // Act
+        string result = InvokeAddSnippetIds(snippetId, input);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void AddSnippetIds_ShouldNotModifyJsonContent()
+    {
+        // Arrange
+        int snippetId = 6;
+        string input = "<script type=\"application/ld+json\">{\"description\":\"<b>bold</b>\"}</script>";
+        string expected = "<script type=\"application/ld+json\" data-snippet-id=\"6\">{\"description\":\"<b>bold</b>\"}</script>";
+
+        // Act
+        string result = InvokeAddSnippetIds(snippetId, input);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void AddSnippetIds_ShouldNotModifyAttributeValues()
+    {
+        // Arrange
+        int snippetId = 6;
+        string input = "<div title=\"a > b\" data-template=\"<span>\"></div>";
+        string expected = "<div title=\"a > b\" data-template=\"<span>\" data-snippet-id=\"6\"></div>";
+
+        // Act
+        string result = InvokeAddSnippetIds(snippetId, input);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void AddSnippetIds_ShouldOnlyMarkTopLevelElements()
+    {
+        // Arrange
+        int snippetId = 6;
+        string input = "<noscript><iframe src=\"https://example.com\"></iframe></noscript><div><span>x</span></div>";
+        string expected = "<noscript data-snippet-id=\"6\"><iframe src=\"https://example.com\"></iframe></noscript><div data-snippet-id=\"6\"><span>x</span></div>";
+
+        // Act
+        string result = InvokeAddSnippetIds(snippetId, input);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void AddSnippetIds_ShouldMarkSvgElements()
+    {
+        // Arrange
+        int snippetId = 6;
+        string input = "<svg viewBox=\"0 0 1 1\"><path d=\"M0\"></path></svg>";
+        string expected = "<svg viewBox=\"0 0 1 1\" data-snippet-id=\"6\"><path d=\"M0\"></path></svg>";
+
+        // Act
+        string result = InvokeAddSnippetIds(snippetId, input);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void AddSnippetIds_ShouldNormalizeMarkup()
+    {
+        // Arrange
+        int snippetId = 6;
+        string input = "text\r\n  <META name=a>\r\n<br/><img src='t.jpg?a=1&b=2'>";
+        string expected = "text\n  <meta name=\"a\" data-snippet-id=\"6\">\n<br data-snippet-id=\"6\"><img src=\"t.jpg?a=1&amp;b=2\" data-snippet-id=\"6\">";
+
+        // Act
+        string result = InvokeAddSnippetIds(snippetId, input);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void AddSnippetIds_ShouldMarkElementsCreatedFromOtherTags()
+    {
+        // Arrange
+        int snippetId = 6;
+        string input = "<image src=\"a.png\"></br>";
+        string expected = "<img src=\"a.png\" data-snippet-id=\"6\"><br data-snippet-id=\"6\">";
+
+        // Act
+        string result = InvokeAddSnippetIds(snippetId, input);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void AddSnippetIds_ShouldEscapeTextWithoutElements()
+    {
+        // Arrange
+        int snippetId = 6;
+        string input = "a < b > c";
+        string expected = "a &lt; b &gt; c";
 
         // Act
         string result = InvokeAddSnippetIds(snippetId, input);

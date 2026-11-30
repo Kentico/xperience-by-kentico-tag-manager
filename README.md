@@ -108,6 +108,7 @@ dotnet add package Kentico.Xperience.TagManager
        - Bottom of the head - inserts a script right before the closing head tag.
        - Top of the body - inserts a script immediately after the opening body tag.
        - Bottom of the body - inserts a script right before the closing body tag.
+     - (Optional) Check 'Render exactly as entered' for code that must not be modified, for example site verification tags. By default, the Tag Manager adds a `data-snippet-id` attribute to each top-level HTML element of the code, which `updateCodeSnippets()` uses to find the snippet in the page. To add the attribute, the code is parsed and rendered again as equivalent, normalized HTML (for example, `<img ... />` is rendered as `<img ...>`); the content of scripts is not changed. Text and comments at the top level are not marked; wrap them in an element such as `<div>` if they need to be removed when a consent is revoked. Tags rendered exactly as entered are not added or removed by `updateCodeSnippets()`; if they require a consent, giving or revoking it takes effect on the next page load.
    - Select tag location within the rendered page HTML
    - Fill in a consent if required.
    - (Optional) Select specific content types to restrict tag rendering to only those page types. If no content types are selected, the tag will render on all pages.

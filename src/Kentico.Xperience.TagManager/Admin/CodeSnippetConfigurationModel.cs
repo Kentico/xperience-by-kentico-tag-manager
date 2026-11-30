@@ -31,20 +31,29 @@ internal class CodeSnippetConfigurationModel
     [VisibleIfEqualTo(nameof(TagType), CustomSnippetFactory.TAG_TYPE_NAME)]
     public string? Location { get; set; }
 
+    [CheckBoxComponent(
+        Label = "Render exactly as entered",
+        ExplanationText = "Renders the code without any changes, for example for site verification tags. " +
+            "Otherwise, a data-snippet-id attribute is added to each HTML element of the code. " +
+            "If the tag requires a consent, giving or revoking the consent takes effect on the next page load.",
+        Order = 6)]
+    [VisibleIfEqualTo(nameof(TagType), CustomSnippetFactory.TAG_TYPE_NAME)]
+    public bool RenderExact { get; set; }
+
     [TextInputComponent(Label = "Tag ID", Order = 4)]
     [VisibleIfNotEqualTo(nameof(TagType), CustomSnippetFactory.TAG_TYPE_NAME)]
     public string? TagIdentifier { get; set; }
 
-    [ObjectIdSelectorComponent(objectType: ConsentInfo.OBJECT_TYPE, Label = "Consent", Order = 6, Placeholder = "No consent needed")]
+    [ObjectIdSelectorComponent(objectType: ConsentInfo.OBJECT_TYPE, Label = "Consent", Order = 7, Placeholder = "No consent needed")]
     public IEnumerable<int> ConsentIDs { get; set; } = [];
 
-    [ObjectIdSelectorComponent(objectType: DataClassInfo.OBJECT_TYPE, Label = "Content types", Order = 7, Placeholder = "All content types", WhereConditionProviderType = typeof(ContentTypeSelectorWhereConditionProvider), MaximumItems = 0)]
+    [ObjectIdSelectorComponent(objectType: DataClassInfo.OBJECT_TYPE, Label = "Content types", Order = 8, Placeholder = "All content types", WhereConditionProviderType = typeof(ContentTypeSelectorWhereConditionProvider), MaximumItems = 0)]
     public IEnumerable<int> ContentTypeIDs { get; set; } = [];
 
-    [CheckBoxComponent(Label = "Enable tag rendering", Order = 8)]
+    [CheckBoxComponent(Label = "Enable tag rendering", Order = 9)]
     public bool Enable { get; set; } = true;
 
-    [DropDownComponent(Label = "Kentico administration Display Mode", Options = CodeSnippetExtensions.DisplayModeFormComponentOptions, Order = 9)]
+    [DropDownComponent(Label = "Kentico administration Display Mode", Options = CodeSnippetExtensions.DisplayModeFormComponentOptions, Order = 10)]
     public string DisplayMode { get; set; } = "None";
 
     public void MapToChannelCodeSnippetInfo(ChannelCodeSnippetItemInfo info)
@@ -58,5 +67,6 @@ internal class CodeSnippetConfigurationModel
         info.ChannelCodeSnippetItemCode = Code;
         info.ChannelCodeSnippetAdministrationDisplayMode = DisplayMode;
         info.ChannelCodeSnippetItemEnable = Enable;
+        info.ChannelCodeSnippetItemRenderExact = RenderExact;
     }
 }

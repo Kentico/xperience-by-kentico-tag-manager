@@ -22,7 +22,8 @@ public sealed class TagManagerController : Controller
     };
 
     /// <summary>
-    /// Returns the current collection of consented tags
+    /// Returns the current collection of consented tags that the client script can add to and remove from the page.
+    /// Tags rendered exactly as entered are left out, because the script cannot locate them in the page.
     /// </summary>
     /// <returns></returns>
     [HttpGet]
@@ -30,6 +31,10 @@ public sealed class TagManagerController : Controller
     {
         var codeSnippets = await channelCodeSnippetsContext.GetConsentedCodeSnippets(ContactManagementContext.CurrentContact);
 
-        return Json(codeSnippets.SelectMany(s => s).ToArray(), jsonSerializerOptions);
+        return Json(GetClientUpdatableCodeSnippets(codeSnippets), jsonSerializerOptions);
     }
+
+
+    internal static CodeSnippetDto[] GetClientUpdatableCodeSnippets(ILookup<CodeSnippetLocations, CodeSnippetDto> codeSnippets) =>
+        codeSnippets.SelectMany(s => s).Where(s => !s.RenderExact).ToArray();
 }

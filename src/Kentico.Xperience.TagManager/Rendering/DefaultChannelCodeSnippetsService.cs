@@ -1,4 +1,8 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Globalization;
+
+using AngleSharp;
+using AngleSharp.Dom;
+using AngleSharp.Html.Parser;
 
 using CMS.Base;
 using CMS.ContactManagement;
@@ -119,6 +123,7 @@ internal class DefaultChannelCodeSnippetsService : IChannelCodeSnippetsService
                         nameof(ChannelCodeSnippetItemInfo.ChannelCodeSnippetItemIdentifier),
                         nameof(ChannelCodeSnippetItemInfo.ChannelCodeSnippetItemID),
                         nameof(ChannelCodeSnippetItemInfo.ChannelCodeSnippetItemType),
+                        nameof(ChannelCodeSnippetItemInfo.ChannelCodeSnippetItemRenderExact),
                         nameof(ConsentInfo.ConsentID))
                     .GetEnumerableTypedResultAsync(r =>
                     {
@@ -162,31 +167,51 @@ internal class DefaultChannelCodeSnippetsService : IChannelCodeSnippetsService
         }
         else
         {
-            var tag = AdjustCustomCodeSnippet(new CodeSnippetDto
-            {
-                ID = snippetInfo.ChannelCodeSnippetItemID,
-                Code = snippetInfo.ChannelCodeSnippetItemCode,
-                Location = Enum.TryParse(snippetInfo.ChannelCodeSnippetItemLocation, out CodeSnippetLocations location)
-                   ? location
-                   : throw new InvalidOperationException("Invalid Channel Tag Location."),
-                DisplayMode = displayMode
-            });
+            var location = Enum.TryParse(snippetInfo.ChannelCodeSnippetItemLocation, out CodeSnippetLocations parsedLocation)
+                ? parsedLocation
+                : throw new InvalidOperationException("Invalid Channel Tag Location.");
 
-            tags.Add(tag);
+            tags.Add(CreateCustomCodeSnippet(
+                snippetInfo.ChannelCodeSnippetItemID,
+                snippetInfo.ChannelCodeSnippetItemCode,
+                location,
+                displayMode,
+                snippetInfo.ChannelCodeSnippetItemRenderExact));
         }
 
         return tags;
     }
 
-    private static CodeSnippetDto AdjustCustomCodeSnippet(CodeSnippetDto codeSnippet) =>
-      new()
-      {
-          Code = codeSnippet.Code != null ? AddSnippetIds(codeSnippet.ID, codeSnippet.Code!) : codeSnippet.Code,
-          ID = codeSnippet.ID,
-          Location = codeSnippet.Location,
-          DisplayMode = codeSnippet.DisplayMode
-      };
+    internal static CodeSnippetDto CreateCustomCodeSnippet(
+        int id,
+        string? code,
+        CodeSnippetLocations location,
+        CodeSnippetAdministrationDisplayMode displayMode,
+        bool renderExact) =>
+        new()
+        {
+            ID = id,
+            Code = code is not null && !renderExact ? AddSnippetIds(id, code) : code,
+            Location = location,
+            DisplayMode = displayMode,
+            RenderExact = renderExact
+        };
 
-    private static string AddSnippetIds(int codeSnippetId, string codeSnippet) =>
-      Regex.Replace(codeSnippet, "<(?!!--|\\/|!)([^>]*?)(/?)>", $"""<$1 data-snippet-id="{codeSnippetId}"$2>""");
+    /// <summary>
+    /// Adds the data-snippet-id attribute to the top-level elements of the code, which is enough for updateCodeSnippets()
+    /// to find and remove the snippet. The code is parsed and serialized again, so the content of scripts and attribute values
+    /// is kept, but the markup is normalized, for example "/>" becomes ">" and "&amp;" in attribute values becomes "&amp;amp;".
+    /// </summary>
+    internal static string AddSnippetIds(int codeSnippetId, string codeSnippet)
+    {
+        var parser = new HtmlParser();
+        var nodes = parser.ParseFragment(codeSnippet, parser.ParseDocument(string.Empty).Body!);
+
+        foreach (var element in nodes.OfType<IElement>())
+        {
+            element.SetAttribute("data-snippet-id", codeSnippetId.ToString(CultureInfo.InvariantCulture));
+        }
+
+        return string.Concat(nodes.Select(node => node.ToHtml()));
+    }
 }

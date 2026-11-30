@@ -60,7 +60,8 @@ internal class CodeSnippetEditPage : ModelEditPage<CodeSnippetConfigurationModel
                 ContentTypeIDs = contentTypeIds,
                 TagIdentifier = info.ChannelCodeSnippetItemIdentifier,
                 Location = info.ChannelCodeSnippetItemLocation,
-                Enable = info.ChannelCodeSnippetItemEnable
+                Enable = info.ChannelCodeSnippetItemEnable,
+                RenderExact = info.ChannelCodeSnippetItemRenderExact
             };
 
             return model;

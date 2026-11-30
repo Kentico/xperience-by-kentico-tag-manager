@@ -171,6 +171,17 @@ public partial class ChannelCodeSnippetItemInfo : AbstractInfo<ChannelCodeSnippe
         set => SetValue(nameof(ChannelCodeSnippetItemEnable), value);
     }
 
+    /// <summary>
+    /// Indicates whether the code of a custom snippet is rendered exactly as entered, without data-snippet-id attributes.
+    /// Such snippets are not added or removed by updateCodeSnippets(); consent changes take effect on the next page load.
+    /// </summary>
+    [DatabaseField]
+    public virtual bool ChannelCodeSnippetItemRenderExact
+    {
+        get => ValidationHelper.GetBoolean(GetValue(nameof(ChannelCodeSnippetItemRenderExact)), false);
+        set => SetValue(nameof(ChannelCodeSnippetItemRenderExact), value);
+    }
+
 
     /// <summary>
     /// Deletes the object using appropriate provider.
