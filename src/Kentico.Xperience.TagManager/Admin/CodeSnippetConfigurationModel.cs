@@ -34,7 +34,7 @@ internal class CodeSnippetConfigurationModel
     [CheckBoxComponent(
         Label = "Render exactly as entered",
         ExplanationText = "Renders the code without any changes, for example for site verification tags. " +
-            "Otherwise, a data-snippet-id attribute is added to each HTML element of the code. " +
+            "Otherwise, a data-snippet-id attribute is added to each top-level HTML element of the code." +
             "If the tag requires a consent, giving or revoking the consent takes effect on the next page load.",
         Order = 6)]
     [VisibleIfEqualTo(nameof(TagType), CustomSnippetFactory.TAG_TYPE_NAME)]
