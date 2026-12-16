@@ -8,6 +8,8 @@
     <Nullable>annotations</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <!-- The SDK adds an implicit package for .razor files whose version follows the SDK patch, so a lock file breaks on every SDK update. -->
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="assets\**">
