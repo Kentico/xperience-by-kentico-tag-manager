@@ -2,13 +2,13 @@
 
 **Always reference these instructions first and fallback to search or bash commands only when you encounter unexpected information that does not match the info here.**
 
-Xperience by Kentico Tag Manager is a .NET 8 class library that integrates with Xperience by Kentico CMS to enable marketers to include prebuilt and custom tags into websites. The project includes a sample DancingGoat application demonstrating the integration.
+Xperience by Kentico Tag Manager is a .NET 10 class library that integrates with Xperience by Kentico CMS to enable marketers to include prebuilt and custom tags into websites. The project includes a sample DancingGoat application demonstrating the integration.
 
 ## Working Effectively
 
 ### Environment Setup
-- Install .NET SDK 8.0.411 exactly as specified in `global.json`:
-  - `curl -sSL https://dot.net/v1/dotnet-install.sh | bash /dev/stdin --version 8.0.411`
+- Install .NET SDK 10.0.100 or newer as specified in `global.json`:
+  - `curl -sSL https://dot.net/v1/dotnet-install.sh | bash /dev/stdin --channel 10.0`
   - `export PATH="$HOME/.dotnet:$PATH"`
 - Install Node.js 22.x for frontend builds (Client project requires >=22 <23):
   - `cd /tmp && wget https://nodejs.org/dist/v22.11.0/node-v22.11.0-linux-x64.tar.xz && tar -xf node-v22.11.0-linux-x64.tar.xz`
@@ -33,7 +33,7 @@ To test local package changes:
 2. Update `Directory.Packages.props`: Set `Kentico.Xperience.TagManager` version to match the version in `Directory.Build.props`
 3. Update `nuget.config`: Uncomment `<package pattern="Kentico.Xperience.TagManager" />` in LocalPackages section
 4. `dotnet build -p:LOCAL_NUGET=true` -- takes ~7 seconds, builds solution using local package
-5. Verify DLL version in `examples/DancingGoat/bin/Debug/net8.0/` matches expected version
+5. Verify DLL version in `examples/DancingGoat/bin/Debug/net10.0/` matches expected version
 6. **IMPORTANT**: Undo changes to `Directory.Packages.props` and `nuget.config` before committing
 
 ### Frontend Development - TIMING VERIFIED
@@ -90,14 +90,14 @@ For admin UI development, add to DancingGoat User Secrets:
 ├── tests/Kentico.Xperience.TagManager.Tests/  # Test project (empty)
 ├── docs/                                 # Documentation
 ├── .github/workflows/ci.yml             # CI pipeline
-├── global.json                          # .NET SDK version (8.0.411)
+├── global.json                          # .NET SDK version (10.0.100)
 ├── Directory.Build.props                # Project properties
 ├── Directory.Packages.props             # NuGet package versions
 └── nuget.config                         # NuGet configuration
 ```
 
 ### Key Files
-- `global.json` - Specifies exact .NET SDK version requirement (8.0.411)
+- `global.json` - Specifies .NET SDK version requirement (10.0.100 or newer)
 - `Directory.Build.props` - Contains version and package metadata
 - `Directory.Packages.props` - Central package version management
 - `nuget.config` - Local package testing configuration
