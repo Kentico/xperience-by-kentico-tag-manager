@@ -46,6 +46,7 @@ Tag Manager integration enabling marketers to include prebuilt and custom tags i
 
 | Xperience Version | Library Version |
 | ----------------- | --------------- |
+| >= 32.0.0         | >= 7.0.0        |
 | >= 31.4.0         | >= 6.1.0        |
 | >= 31.0.0         | >= 6.0.0        |
 | >= 30.6.0         | >= 4.2.0        |

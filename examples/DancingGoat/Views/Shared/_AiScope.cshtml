@@ -1,0 +1,27 @@
+﻿@using DancingGoat.AiDisclosure
+
+@model AiScopeViewModel
+
+@{
+    var darkSurfaceClass = Model.OnDarkSurface ? "ai-scope-on-dark" : null;
+    var subjectClass = Model.Subject == AiScopeSubject.Image ? "ai-scope-image" : null;
+}
+
+<div class="ai-scope @darkSurfaceClass @subjectClass">
+    @* The text label is a toggle above the text, underlining what it covers. The image label sits on the picture itself,
+       which already shows what it covers, so it is a plain mark without a caption. *@
+    <div class="ai-scope-head">
+        @if (Model.Subject == AiScopeSubject.Image)
+        {
+            <span class="ai-label"><partial name="_AiLabel" model="Model" /></span>
+        }
+        else
+        {
+            <button type="button" class="ai-label" aria-pressed="false" aria-controls="@Model.BodyId"><partial name="_AiLabel" model="Model" /></button>
+            <p class="ai-scope-caption">@Model.Caption</p>
+        }
+    </div>
+    <div class="ai-scope-body" id="@Model.BodyId">
+        @Model.Content
+    </div>
+</div>

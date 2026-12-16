@@ -4,106 +4,73 @@
 
 @model CustomerAddressViewModel
 
-<h4>@HtmlLocalizer["Customer address"]</h4>
 
-@Html.ValidatedEditorFor(m => m.Line1)
-@Html.ValidatedEditorFor(m => m.Line2)
-@Html.ValidatedEditorFor(m => m.City)
-@Html.ValidatedEditorFor(m => m.PostalCode)
+@{
+    var isBilling = !(Model is ShippingAddressViewModel);
 
-@using (Html.BeginForm("Index", "DancingGoatCheckout", FormMethod.Post, new { id = "countryForm" }))
-{
+    <h2><span class="step">@(ViewData["Step"] ?? (isBilling ? "02" : "03"))</span>@(isBilling ? HtmlLocalizer["Billing address"] : HtmlLocalizer["Shipping address"])</h2>
+
+    var addressType = isBilling ? "Billing" : "Shipping";
+    var stateGroupName = "statesGroup" + addressType;
+    var countryDropdownName = "countryDropdown" + addressType;
+    var stateDropdownName = "stateDropdown" + addressType;
+    var addressFieldsName = "fields" + addressType;
+    var fieldStyle = isBilling ? "" : "display: none;";
+
+    if (!isBilling)
+    {
+        var isSameAsBilling = (Model as ShippingAddressViewModel)?.IsSameAsBilling ?? false;
+        if (!isSameAsBilling)
+        {
+            fieldStyle = "";
+        }
+
+        <div class="form-group">
+            <label class="checkbox-row" for="toggleShipping">
+                @Html.CheckBoxFor(m => isSameAsBilling, new { @id = "toggleShipping", data_shipping_toggle = addressFieldsName })
+                <span>@HtmlLocalizer["Same as billing"]</span>
+            </label>
+        </div>
+    }
+}
+
+@{
+<div id="@addressFieldsName" style="@fieldStyle"
+     data-address-fields
+     data-states-url="@Url.Action(nameof(DancingGoatCheckoutController.GetStates), "DancingGoatCheckout")"
+     data-state-group="@stateGroupName"
+     data-state-dropdown="@stateDropdownName"
+     data-country-dropdown="@countryDropdownName"
+     data-storage-prefix="@addressType">
+    @Html.ValidatedEditorFor(m => m.Line1)
+    @Html.ValidatedEditorFor(m => m.Line2)
+    <div class="form-2col">
+        @Html.ValidatedEditorFor(m => m.City)
+        @Html.ValidatedEditorFor(m => m.PostalCode)
+    </div>
+
     <div class="form-group">
         <div class="form-group-label">
-            @Html.LabelFor(m => m.CountryId)
+            @Html.LabelFor(m => m.CountryId, new { @for = countryDropdownName })
         </div>
-        <div class="form-group-input">
-            @Html.DropDownListFor(m => m.CountryId, Model.Countries, HtmlLocalizer["Select a country"].Value, new { @id = "countryDropdown", data_storage = $"CustomerAddress_{nameof(CustomerAddressViewModel.Country)}" })
+        <div class="form-group-input select-wrap">
+            @Html.DropDownListFor(m => m.CountryId, Model.Countries, HtmlLocalizer["Select a country"].Value, new { @class = "select", @id = @countryDropdownName, data_storage = $"{addressType}Address_{nameof(CustomerAddressViewModel.Country)}" })
         </div>
-        <div class="message message-error error-label">
+        <div class="error-label">
             @Html.ValidationMessageFor(m => m.CountryId)
         </div>
     </div>
 
-    <div class="form-group" id="statesGroup">
+    <div class="form-group" id="@stateGroupName">
         <div class="form-group-label">
-            @Html.LabelFor(m => m.StateId)
+            @Html.LabelFor(m => m.StateId, new { @for = stateDropdownName })
         </div>
-        <div class="form-group-input">
-            @Html.DropDownListFor(m => m.StateId, Model.States, HtmlLocalizer["Select a state"].Value, new { @id = "statesDropdown", data_storage = $"CustomerAddress_{nameof(CustomerAddressViewModel.State)}" })
+        <div class="form-group-input select-wrap">
+            @Html.DropDownListFor(m => m.StateId, Model.States, HtmlLocalizer["Select a state"].Value, new { @class = "select", @id = @stateDropdownName, data_storage = $"{addressType}Address_{nameof(CustomerAddressViewModel.State)}" })
         </div>
-        <div class="message message-error error-label">
+        <div class="error-label">
             @Html.ValidationMessageFor(m => m.StateId)
         </div>
     </div>
+</div>
 }
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        var statesGroup = document.getElementById('statesGroup');
-        var statesDropdown = document.getElementById('statesDropdown');
-        var countryDropdown = document.getElementById('countryDropdown');
-
-        if (statesDropdown.children.length > 1) {
-            statesGroup.style.display = 'block';
-        } else {
-            statesGroup.style.display = 'none';
-        }
-
-        countryDropdown.addEventListener('change', function() {
-            const url = '@Url.Action(nameof(DancingGoatCheckoutController.GetStates), "DancingGoatCheckout")';
-            const formData = new FormData();
-            formData.append('CountryId', countryDropdown.value);
-
-            const urlEncodedData = new URLSearchParams(formData).toString();
-
-            fetch(url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
-                },
-                body: urlEncodedData
-            })
-                .then(response => {
-                    if (response.ok) {
-                        return response.json();
-                    }
-                    throw new Error('Network response was not ok.');
-                })
-                .then(states => {
-                    if (states.length > 0) {
-                        states.forEach(state => {
-                            const option = document.createElement('option');
-                            option.text = state.text;
-                            option.value = state.value;
-                            statesDropdown.appendChild(option);
-                        });
-
-                        const value = localStorage.getItem("CustomerAddress_@nameof(CustomerAddressViewModel.StateId)");
-                        if (states.some(state => state.value === value)) {
-                            statesDropdown.value = value;
-                            localStorage.setItem("CustomerAddress_@nameof(CustomerAddressViewModel.State)", statesDropdown.options[statesDropdown.selectedIndex].text);
-                        }
-                        else {
-                            localStorage.removeItem("CustomerAddress_@nameof(CustomerAddressViewModel.State)");
-                        }
-
-                    } else {
-                        while (statesDropdown.firstChild) {
-                            statesDropdown.removeChild(statesDropdown.firstChild);
-                        }
-                        localStorage.removeItem("CustomerAddress_@nameof(CustomerAddressViewModel.State)");
-                    }
-
-                    if (statesDropdown.children.length > 1) {
-                        statesGroup.style.display = 'block';
-                    } else {
-                        statesGroup.style.display = 'none';
-                    }
-                })
-                .catch(error => {
-                    console.error('Fetch error:', error);
-                });
-        });
-    });
-</script>
