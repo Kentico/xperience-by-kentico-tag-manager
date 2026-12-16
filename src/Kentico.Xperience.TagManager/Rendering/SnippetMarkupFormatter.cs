@@ -11,9 +11,15 @@ internal sealed class SnippetMarkupFormatter : HtmlMarkupFormatter
     public static new readonly SnippetMarkupFormatter Instance = new();
 
 
-    // The base formatter escapes every "&", so "&lt;" and "&gt;" in its output can only come from "<" and ">".
-    protected override string Attribute(IAttr attr) =>
-        base.Attribute(attr)
+    // Only the value is changed: it follows its opening quote because quotes inside it are escaped, and every "&" in it is escaped too, so "&lt;" and "&gt;" there can only come from "<" and ">".
+    protected override string Attribute(IAttr attr)
+    {
+        string markup = base.Attribute(attr);
+        int valueStart = markup.LastIndexOf('"', markup.Length - 2) + 1;
+        string value = markup[valueStart..]
             .Replace("&lt;", "<", StringComparison.Ordinal)
             .Replace("&gt;", ">", StringComparison.Ordinal);
+
+        return markup[..valueStart] + value;
+    }
 }
