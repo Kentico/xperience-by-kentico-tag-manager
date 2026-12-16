@@ -6,9 +6,9 @@ The requirements to setup, develop, and build this project are listed below.
 
 ### .NET Runtime
 
-.NET SDK 8.0 or newer
+.NET SDK 10.0 or newer
 
-- <https://dotnet.microsoft.com/en-us/download/dotnet/8.0>
+- <https://dotnet.microsoft.com/en-us/download/dotnet/10.0>
 - See `global.json` file for specific SDK requirements
 
 ### Node.js Runtime
@@ -88,7 +88,7 @@ To run the Sample app Admin customization in development mode, add the following
 
    > You can use the VS Code `.NET: build (Solution) - LOCAL_NUGET` task
 
-1. Make sure the `Kentico.Xperience.TagManager.dll` version in the `examples\DancingGoat\bin\Debug\net6.0\` folder is the right version
+1. Make sure the `Kentico.Xperience.TagManager.dll` version in the `examples\DancingGoat\bin\Debug\net10.0\` folder is the right version
 
 1. Run the `DancingGoat` application and ensure all functionality is correct
 

@@ -214,6 +214,36 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     }
 
     [Test]
+    public void AddSnippetIds_ShouldKeepAmpersandsAndQuotesInAttributeValuesEscaped()
+    {
+        // Arrange
+        int snippetId = 6;
+        string input = "<div title=\"&quot;a&quot; &amp; b\"></div>";
+        string expected = "<div title=\"&quot;a&quot; &amp; b\" data-snippet-id=\"6\"></div>";
+
+        // Act
+        string result = InvokeAddSnippetIds(snippetId, input);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void AddSnippetIds_ShouldKeepEscapedCharactersInAttributeNames()
+    {
+        // Arrange
+        int snippetId = 6;
+        string input = "<div class=\"a\"&gt;></div>";
+        string expected = "<div class=\"a\" &gt;=\"\" data-snippet-id=\"6\"></div>";
+
+        // Act
+        string result = InvokeAddSnippetIds(snippetId, input);
+
+        // Assert
+        Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
     public void AddSnippetIds_ShouldOnlyMarkTopLevelElements()
     {
         // Arrange

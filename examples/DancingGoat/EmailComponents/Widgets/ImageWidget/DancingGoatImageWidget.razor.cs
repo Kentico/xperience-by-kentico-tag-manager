@@ -2,6 +2,8 @@
 using System.Linq;
 using System.Threading.Tasks;
 
+using CMS.ContentEngine;
+
 using DancingGoat.EmailComponents;
 using DancingGoat.Models;
 
@@ -12,11 +14,11 @@ using Microsoft.AspNetCore.Components;
 
 [assembly: RegisterEmailWidget(
     identifier: DancingGoatImageWidget.IDENTIFIER,
-    name: "Image",
+    name: "{$dancinggoat.imagewidget.title$}",
     componentType: typeof(DancingGoatImageWidget),
     PropertiesType = typeof(DancingGoatImageWidgetProperties),
     IconClass = "icon-picture",
-    Description = "Displays an image, which can be selected from images stored as assets in Content hub."
+    Description = "{$dancinggoat.imagewidget.description$}"
     )]
 
 namespace DancingGoat.EmailComponents;
@@ -42,6 +44,12 @@ public partial class DancingGoatImageWidget : ComponentBase
     /// The alternative text for the image.
     /// </summary>
     private string AlternativeText { get; set; } = string.Empty;
+
+
+    /// <summary>
+    /// The AI origin of the image.
+    /// </summary>
+    private AiProvenanceOrigin AiProvenanceOrigin { get; set; }
 
 
     /// <summary>
@@ -92,14 +100,15 @@ public partial class DancingGoatImageWidget : ComponentBase
         var image = (await ContentRetriever.RetrieveContentByGuids<Image>(
             [itemGuid.Value],
             parameters,
-            query => query.TopN(1),
+            query => query.TopN(1).WithAiProvenance(),
             new RetrievalCacheSettings(
-                "TopN_1",
+                "TopN_1_WithAiProvenance",
                 useSlidingExpiration: true,
                 cacheExpiration: TimeSpan.FromMinutes(1))))
             .FirstOrDefault();
 
         Url = image?.ImageFile?.Url ?? string.Empty;
         AlternativeText = image?.ImageShortDescription ?? string.Empty;
+        AiProvenanceOrigin = image?.GetAiProvenanceOrigin(nameof(Image.ImageFile)) ?? AiProvenanceOrigin.None;
     }
 }

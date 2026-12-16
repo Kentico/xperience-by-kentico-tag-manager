@@ -1,4 +1,6 @@
-﻿using Kentico.Xperience.TagManager.Rendering;
+﻿using System.Collections.Generic;
+
+using Kentico.Xperience.TagManager.Rendering;
 using Kentico.Xperience.TagManager.Snippets;
 
 namespace DancingGoat.TagManager;

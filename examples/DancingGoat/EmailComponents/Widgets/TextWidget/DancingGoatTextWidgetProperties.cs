@@ -1,5 +1,6 @@
 ﻿using CMS.ContentEngine;
 
+using Kentico.Builder.Web.Mvc;
 using Kentico.EmailBuilder.Web.Mvc;
 
 namespace DancingGoat.EmailComponents;
@@ -7,7 +8,7 @@ namespace DancingGoat.EmailComponents;
 /// <summary>
 /// Configurable properties of the <see cref="DancingGoatTextWidget"/>.
 /// </summary>
-public class DancingGoatTextWidgetProperties : IEmailWidgetProperties
+public class DancingGoatTextWidgetProperties : AiProvenanceWidgetProperties, IEmailWidgetProperties
 {
     /// <summary>
     /// The widget content.

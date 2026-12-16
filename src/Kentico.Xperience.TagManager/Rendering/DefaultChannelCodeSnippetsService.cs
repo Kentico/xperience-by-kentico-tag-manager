@@ -212,6 +212,6 @@ internal class DefaultChannelCodeSnippetsService : IChannelCodeSnippetsService
             element.SetAttribute("data-snippet-id", codeSnippetId.ToString(CultureInfo.InvariantCulture));
         }
 
-        return string.Concat(nodes.Select(node => node.ToHtml()));
+        return string.Concat(nodes.Select(node => node.ToHtml(SnippetMarkupFormatter.Instance)));
     }
 }

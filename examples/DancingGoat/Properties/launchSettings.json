@@ -3,7 +3,7 @@
     "windowsAuthentication": false, 
     "anonymousAuthentication": true, 
     "iisExpress": {
-      "applicationUrl": "http://localhost:11558",
+      "applicationUrl": "http://localhost:20056",
       "sslPort": 0
     }
   },
@@ -18,7 +18,7 @@
     "DancingGoat": {
       "commandName": "Project",
       "launchBrowser": true,
-      "applicationUrl": "http://localhost:11558",
+      "applicationUrl": "http://localhost:20056",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
